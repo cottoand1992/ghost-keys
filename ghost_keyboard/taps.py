@@ -384,3 +384,23 @@ def align(taps, text, lag):
             missed.insert(0, taps[i - 1]["t"] - lag + 90 if i else (taps[0]["t"] - lag if taps else 0)); j -= 1
     allp = presses + [{"t": t, "char": "unknown"} for t in missed]
     return {"share": len(presses) / m if m else 0, "presses": sorted(allp, key=lambda p: p["t"])}
+
+
+def reached(taps, text) -> int:
+    """While a desk sentence is typed: how many of its characters are done (for the marker). Same costs as align."""
+    at = [(c, i) for i, c in enumerate(text.lower()) if c in BY_CHAR]
+    m = len(at)
+    if not taps or not m:
+        return 0
+    row = [j * 2.5 for j in range(m + 1)]
+    for a in taps:
+        nxt = [0.0] * (m + 1)
+        nxt[0] = row[0] + .3 + 2.5 * a["conf"]
+        for j in range(1, m + 1):
+            nxt[j] = min(row[j] + .3 + 2.5 * a["conf"], nxt[j - 1] + 2.5, row[j - 1] + _cost(a, at[j - 1][0]))
+        row = nxt
+    best = 0
+    for j in range(1, m + 1):
+        if row[j] < row[best]:
+            best = j
+    return at[best - 1][1] + 1 if best else 0
