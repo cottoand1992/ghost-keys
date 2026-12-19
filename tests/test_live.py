@@ -1,6 +1,6 @@
 import pytest
 
-from ghost_keys.live import Live, Step, edit, settled
+from ghost_keyboard.live import Live, Step, edit, settled
 
 
 class Screen:

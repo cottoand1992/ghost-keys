@@ -4,15 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from ghost_keys.decoder import Decoder
-from ghost_keys.layout import BY_CHAR
+from ghost_keyboard.decoder import Decoder
+from ghost_keyboard.layout import BY_CHAR
 
 CASES = json.loads((Path(__file__).parent / "js_cases.json").read_text())
 
-
-@pytest.fixture(scope="module")
-def decoder():
-    return Decoder()
 
 
 def typed(text):

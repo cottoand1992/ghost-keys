@@ -6,7 +6,7 @@ a fingertip that flies to its key, stops on it, and goes back home.
 import math
 import random
 
-from ghost_keys.layout import BY_CHAR
+from ghost_keyboard.layout import BY_CHAR
 
 PX = 40                     # pixels per key
 ORIGIN = (200, 300)         # pixel position of key Q
@@ -93,4 +93,26 @@ def simulate(text, seed=1, start=0.0):
             hands.append({"side": side, "p": hand_points(side, tips, shift)})
         frames.append({"t": round(ft, 1), "hands": hands})
         ft += 1000 / 30 + rnd.uniform(-2, 2)
+    return frames, presses
+
+
+def wipe(side="L", direction=(-1, 0), seed=1, start=0.0, distance=2.2, typed_before=True):
+    """Both hands rest, then one hand slides `distance` palm widths in `direction` in 250 ms and stops."""
+    rnd = random.Random(seed)
+    frames, presses = simulate("the", seed=seed, start=start) if typed_before else ([], [])
+    t = frames[-1]["t"] if frames else start
+    rest = {s: [key_px(BY_CHAR[HOME[s][f]].x, 1) if f else key_px(5.2 if s == "R" else 3.8, 3.1) for f in range(5)] for s in ("L", "R")}
+    palm = 100.0
+    move0, move1, end = t + 600, t + 850, t + 1600
+    while t < end:
+        t += 1000 / 30
+        q = 0 if t < move0 else 1 if t > move1 else (t - move0) / (move1 - move0)
+        hands = []
+        for s in ("L", "R"):
+            sx = sy = 0.0
+            if s == side:
+                sx, sy = direction[0] * distance * palm * q, direction[1] * distance * palm * q
+            tips = [(x + sx + rnd.gauss(0, .5), y + sy + rnd.gauss(0, .5)) for x, y in rest[s]]
+            hands.append({"side": s, "p": hand_points(s, tips, (sx, sy))})
+        frames.append({"t": round(t, 1), "hands": hands})
     return frames, presses

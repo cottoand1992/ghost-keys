@@ -41,9 +41,21 @@ class Follower:
 
     def __init__(self, unit: float, follow: float):
         self.unit, self.follow, self.at, self.last, self.away = unit, follow, None, None, 0.0
+        self.to, self.rehome_from, self.recent = None, None, []
+
+    def rehome(self):
+        """After a gesture the hand comes back to the keys: jump to where it settles, instead of creeping there."""
+        self.rehome_from = self.to
 
     def __call__(self, p, t):
         to = palm_of(p)
+        self.to = to
+        if self.rehome_from is not None:          # Ghost Keyboard addition, not in Noboard
+            self.recent = [(q, r) for q, r in self.recent if q > t - 150] + [(t, to)]
+            gone = math.hypot(to[0] - self.rehome_from[0], to[1] - self.rehome_from[1]) > self.unit
+            calm = len(self.recent) > 3 and all(math.hypot(r[0] - to[0], r[1] - to[1]) < .15 * self.unit for _, r in self.recent)
+            if gone and calm:
+                self.at, self.rehome_from, self.recent, self.away = to, None, [], 0.0
         dt = min(100, t - (self.last if self.last is not None else t))
         self.last = t
         if self.at is None:
