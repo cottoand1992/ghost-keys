@@ -10,8 +10,8 @@ Python port of the method in [Noboard](https://github.com/oehlusbert/noboard) (M
 | --- | --- | --- |
 | Word reader | `ghost_keys/decoder.py` | Done. Same output as Noboard's on 160 test runs |
 | Live typing (word by word, fixes with Backspace) | `ghost_keys/live.py` | Done, tested |
-| Tap spotter (LightGBM on the motion around each fingertip) | | Next |
-| Keyboard trainer and desk lessons | | Planned |
+| Tap spotter (LightGBM on the motion around each fingertip) | `ghost_keys/taps.py` | Done. Same features, keyboard map and camera delay as Noboard's; reads pretend typing end to end |
+| Keyboard trainer and desk lessons | | Next |
 | Real keys on the Mac (pynput), Return gesture, sticky Command | | Planned |
 
 ## Tests
